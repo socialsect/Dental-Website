@@ -64,8 +64,15 @@ html::-webkit-scrollbar {
 #how {
   scroll-margin-top: calc(-1 * var(--nav-h));
 }
-html {
-  scroll-behavior: smooth;
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {

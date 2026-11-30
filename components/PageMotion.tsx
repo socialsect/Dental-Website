@@ -1,18 +1,47 @@
 "use client";
 
 import { useEffect } from "react";
+import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+// these scenes fill the whole screen, so they are reached without the header offset
+const FULL_SCREEN = new Set(["top", "tooth", "how"]);
+
 /**
- * Section entrances and the slow drift on photographs. Scrolling stays native;
- * the scroll scenes smooth themselves. Everything here is progressive: without
- * script the page is fully visible.
+ * Smooth scrolling (Lenis, driven by the GSAP ticker so every scroll scene
+ * stays in step), section entrances and the slow drift on photographs.
+ * Everything here is progressive: without script the page scrolls natively
+ * and is fully visible.
  */
 export default function PageMotion() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     document.documentElement.classList.add("js");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let lenis: Lenis | undefined;
+    const tick = (time: number) => lenis?.raf(time * 1000);
+    if (!reduce) {
+      lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9 });
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    // in-page links glide to their section, clear of the fixed header
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!a || !lenis) return;
+      const id = a.getAttribute("href")!.slice(1);
+      const target = id && document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+      lenis.scrollTo(target, { offset: FULL_SCREEN.has(id) ? 0 : -nav, duration: 1.4 });
+      history.replaceState(null, "", `#${id}`);
+    };
+    document.addEventListener("click", onClick);
 
     // section entrances: heading, then text, then picture, staggered
     const io = new IntersectionObserver(
@@ -29,7 +58,7 @@ export default function PageMotion() {
 
     // slow drift on photographs, tied to scroll
     const ctx = gsap.context(() => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (reduce) return;
       gsap.utils.toArray<HTMLElement>("[data-drift]").forEach((el) => {
         gsap.fromTo(
           el,
@@ -40,8 +69,11 @@ export default function PageMotion() {
     });
 
     return () => {
+      document.removeEventListener("click", onClick);
       io.disconnect();
       ctx.revert();
+      gsap.ticker.remove(tick);
+      lenis?.destroy();
     };
   }, []);
 
