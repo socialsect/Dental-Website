@@ -1,26 +1,411 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Opaline: porcelain ground, sapphire ink (the curing light, deepened), gum blush and pale enamel blue as fields */
+  --bg: #dce4ef;
+  --surface: #cfdae9;
+  --ink: #111726;
+  --muted: #3d4559;
+  --accent: #1d3f80;
+  --accent-hover: #15306a;
+  --accent-ink: #f5f8fc;
+  --blush: #eddad5;
+  --sky: #c6d5e9;
+  --paper: #f3f6fb;
+
+  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.375rem, 1.1rem + 1vw, 2.125rem);
+  --step-head: clamp(2.5rem, 1.3rem + 4vw, 5.25rem);
+  --step-giant: clamp(9rem, 26vw, 26rem);
+
+  --margin: clamp(20px, 3vw, 48px);
+  --nav-h: 80px;
+  --section-gap: clamp(72px, 8vw, 120px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-blush: var(--blush);
+  --color-sky: var(--sky);
+  --color-paper: var(--paper);
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  scroll-padding-top: var(--nav-h);
+  /* the scrollbar is hidden at the client's request; scrolling works as before */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 767px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --nav-h: 68px;
   }
+}
+/* the pinned scenes fill the whole screen, so their anchors ignore the header offset */
+#top,
+#tooth,
+#how {
+  scroll-margin-top: calc(-1 * var(--nav-h));
+}
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--step-body);
+  line-height: 1.55;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@layer base {
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  text-wrap: balance;
+  margin: 0;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+}
+
+@layer components {
+  /* One button shape for the whole page: square, solid sapphire. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    min-height: 52px;
+    padding: 0 1.6rem;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: 500 var(--step-body) / 1 var(--font-sans);
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+    text-decoration: none;
+    transition:
+      background-color 240ms var(--ease-out),
+      transform 240ms var(--ease-out);
+  }
+  .btn:hover {
+    background: var(--accent-hover);
+  }
+  .btn:active {
+    transform: translateY(1px) scale(0.99);
+  }
+  .btn-light {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .btn-light:hover {
+    background: var(--sky);
+  }
+  .btn .btn-arrow {
+    transition: transform 300ms var(--ease-out);
+  }
+  .btn:hover .btn-arrow {
+    transform: translateX(4px);
+  }
+  .link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    transition: text-decoration-color 200ms var(--ease-out);
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Section entrances: hidden only once script has confirmed it will reveal them. */
+html.js [data-reveal] > * {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 1.1s var(--ease-out);
+}
+html.js [data-reveal].is-in > * {
+  opacity: 1;
+  transform: none;
+}
+html.js [data-reveal] > *:nth-child(2) { transition-delay: 80ms; }
+html.js [data-reveal] > *:nth-child(3) { transition-delay: 160ms; }
+html.js [data-reveal] > *:nth-child(4) { transition-delay: 240ms; }
+html.js [data-reveal] > *:nth-child(n + 5) { transition-delay: 300ms; }
+
+/* The wall of smiles: positions come from each tile, arrival and float are CSS */
+.wall-tile {
+  position: absolute;
+  left: var(--x);
+  aspect-ratio: 3 / 4;
+}
+/* sized from the band's own height, capped by width, so every screen fits */
+.wall-tile--top,
+.wall-tile--bottom {
+  height: calc(min(86%, 14vw) * var(--size));
+  top: var(--v);
+  translate: 0 0;
+  margin-top: 0;
+  transform: translateY(calc(-1 * var(--v)));
+}
+.wall-tile--side {
+  width: calc(var(--size) * 1vw);
+  top: var(--v);
+  transform: translateY(-50%);
+}
+@media (max-width: 767px) {
+  .wall-tile {
+    left: var(--mx);
+  }
+  .wall-tile--top,
+  .wall-tile--bottom {
+    height: calc(min(82%, 28vw) * var(--size));
+  }
+}
+.wall-in {
+  animation: wall-in 1s var(--ease-out) backwards;
+}
+.wall-rise {
+  animation: wall-rise 0.9s var(--ease-out) backwards;
+}
+.wall-float {
+  animation: wall-float 7s ease-in-out infinite alternate;
+}
+@keyframes wall-in {
+  from {
+    opacity: 0;
+    transform: scale(0.55) translateY(60px);
+  }
+}
+@keyframes wall-rise {
+  from {
+    transform: translateY(36px);
+  }
+}
+@keyframes wall-float {
+  from {
+    transform: translateY(-7px);
+  }
+  to {
+    transform: translateY(9px);
+  }
+}
+
+/* headings: each line rises out of its own mask */
+html.js [data-lines] > * {
+  display: block;
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(45%);
+  transition:
+    clip-path 1s var(--ease-out),
+    transform 1.1s var(--ease-out);
+}
+html.js [data-lines] > *:nth-child(2) {
+  transition-delay: 110ms;
+}
+html.js [data-lines].is-in > * {
+  clip-path: inset(0 0 -20% 0);
+  transform: none;
+}
+/* the footer name rises into place */
+html.js [data-rise] > * {
+  transform: translateY(70%);
+  transition: transform 1.4s var(--ease-out);
+}
+html.js [data-rise].is-in > * {
+  transform: none;
+}
+
+/* photographs open like a shutter the first time they are seen */
+html.js [data-wipe] {
+  clip-path: inset(14% 14% 14% 14%);
+  transition: clip-path 1.3s var(--ease-out);
+}
+html.js [data-wipe].is-in {
+  clip-path: inset(0 0 0 0);
+}
+
+/* The studio sweep behind the tooth: one soft light on the mist-blue ground */
+.stage {
+  background: radial-gradient(ellipse 52% 66% at var(--glow, 65%) 52%, #f7faff 0%, #e9eff8 38%, var(--bg) 100%);
+}
+@media (max-width: 1023px) {
+  .stage {
+    background: radial-gradient(ellipse 95% 40% at 50% 44%, #f7faff 0%, #e9eff8 45%, var(--bg) 100%);
+  }
+}
+
+/* Torn paper: straight top, zigzag bottom (the itinerary slip) */
+.slip-cut {
+  --z: 10px;
+  clip-path: polygon(
+    0 0, 100% 0, 100% calc(100% - var(--z)),
+    95% 100%, 90% calc(100% - var(--z)), 85% 100%, 80% calc(100% - var(--z)), 75% 100%, 70% calc(100% - var(--z)),
+    65% 100%, 60% calc(100% - var(--z)), 55% 100%, 50% calc(100% - var(--z)), 45% 100%, 40% calc(100% - var(--z)),
+    35% 100%, 30% calc(100% - var(--z)), 25% 100%, 20% calc(100% - var(--z)), 15% 100%, 10% calc(100% - var(--z)),
+    5% 100%, 0 calc(100% - var(--z))
+  );
+}
+.leader {
+  flex: 1;
+  min-width: 24px;
+  height: 4px;
+  margin: 0 10px;
+  align-self: center;
+  background: radial-gradient(circle, currentColor 1.5px, transparent 2px) 0 50% / 9px 4px repeat-x;
+  opacity: 0.45;
+}
+
+/* The whitening slider */
+.shade-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+.shade-range::-webkit-slider-runnable-track {
+  height: 10px;
+  background: linear-gradient(90deg, #e3cd9f, #fdfdfb);
+}
+.shade-range::-moz-range-track {
+  height: 10px;
+  background: linear-gradient(90deg, #e3cd9f, #fdfdfb);
+}
+.shade-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 44px;
+  margin-top: -17px;
+  background: var(--accent);
+  border: 0;
+}
+.shade-range::-moz-range-thumb {
+  width: 28px;
+  height: 44px;
+  background: var(--accent);
+  border: 0;
+  border-radius: 0;
+}
+
+.marquee {
+  animation: marquee 36s linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee:hover {
+  animation-play-state: paused;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The coupon: two notches at the perforation, cut with masks */
+.coupon {
+  -webkit-mask:
+    radial-gradient(circle 14px at 46% 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 14px at 46% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle 14px at 46% 0, #0000 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 14px at 46% 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.coupon-perf {
+  border-left: 5px dotted var(--bg);
+}
+@media (max-width: 1023px) {
+  .coupon {
+    -webkit-mask:
+      radial-gradient(circle 14px at 0 var(--cut, 50%), #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 14px at 100% var(--cut, 50%), #0000 97%, #000) right / 51% 100% no-repeat;
+    mask:
+      radial-gradient(circle 14px at 0 var(--cut, 50%), #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 14px at 100% var(--cut, 50%), #0000 97%, #000) right / 51% 100% no-repeat;
+  }
+  .coupon-perf {
+    border-left: 0;
+    border-top: 5px dotted var(--bg);
+  }
+}
+
+/* tablets: bigger faces, since the side pair is hidden there */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wall-tile--top,
+  .wall-tile--bottom {
+    height: calc(min(76%, 21vw) * var(--size));
+  }
 }
