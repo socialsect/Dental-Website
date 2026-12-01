@@ -120,9 +120,9 @@ export function Hotspots() {
             aria-label={`About the ${s.title.toLowerCase()}`}
             onClick={(e) => {
               // a mouse already opened it on hover; taps and keys toggle it
-              if (e.detail === 0 || (e.nativeEvent as PointerEvent).pointerType !== "mouse") setOpen(open === s.id ? null : s.id);
+              if (e.detail === 0 || (e.nativeEvent as PointerEvent).pointerType !== "mouse") setOpen((v) => (v === s.id ? null : s.id));
             }}
-            onFocus={() => setOpen(s.id)}
+            onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOpen(s.id)}
             onBlur={() => setOpen((v) => (v === s.id ? null : v))}
             className="hotspot pointer-events-auto absolute top-[-18px] left-[-18px] grid size-9 cursor-pointer place-items-center rounded-full bg-accent text-accent-ink"
           >
@@ -135,11 +135,23 @@ export function Hotspots() {
             role="region"
             aria-label={s.title}
             hidden={open !== s.id}
-            className="spot-card absolute top-[-18px] left-[22px] w-[min(240px,60vw)] bg-paper p-4 shadow-[0_18px_40px_-22px_rgba(17,23,38,0.6)]"
+            className="spot-card absolute top-[-18px] left-[22px] max-lg:!hidden w-[min(240px,60vw)] bg-paper p-4 shadow-[0_18px_40px_-22px_rgba(17,23,38,0.6)]"
           >
             <p className="font-serif text-[length:var(--step-lead)] leading-none">{s.title}</p>
             <p className="mt-2 text-[length:var(--step-small)] leading-[1.5]">{s.text}</p>
           </div>
+        </div>
+      ))}
+      {SPOTS.filter((s) => s.id === open).map((s) => (
+        <div
+          key={s.id}
+          data-spot
+          role="region"
+          aria-label={s.title}
+          className="spot-card pointer-events-auto absolute inset-x-[var(--margin)] bottom-[31%] z-10 bg-paper p-4 shadow-[0_18px_40px_-22px_rgba(17,23,38,0.6)] lg:hidden"
+        >
+          <p className="font-serif text-[length:var(--step-lead)] leading-none">{s.title}</p>
+          <p className="mt-2 text-[length:var(--step-small)] leading-[1.5]">{s.text}</p>
         </div>
       ))}
     </div>
