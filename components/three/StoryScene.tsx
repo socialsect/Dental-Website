@@ -1,11 +1,10 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Html, Sparkles } from "@react-three/drei";
+import { Environment, Html, Lightformer, PerformanceMonitor, Sparkles } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { ARCH, archLayout, createGumGeometry, createGumMaterial, createRootGeometry, createSurfaceMaps, createToothGeometry } from "./toothGeometry";
-import { asset } from "@/lib/asset";
 import Molar from "./Molar";
 import { hero, SPOTS } from "@/lib/hero";
 
@@ -37,8 +36,8 @@ function frame(w: number, h: number) {
     x: wide ? 0.15 * viewW : 0,
     toothSc: wide ? Math.min(0.94, viewW * 0.19) : Math.min(0.6, viewW * 0.42),
     toothY: wide ? -0.36 : 0.14,
-    molarSc: wide ? Math.min(0.98, viewW * 0.2) : Math.min(0.64, viewW * 0.45),
-    molarY: wide ? -0.04 : 0.1,
+    molarSc: wide ? Math.min(1.02, viewW * 0.195) : Math.min(0.6, viewW * 0.42),
+    molarY: wide ? -0.06 : -0.1,
   };
 }
 
@@ -129,6 +128,7 @@ function Story({ progress, reducedMotion }: { progress: MutableRefObject<number>
   const pointer = useRef({ x: 0, y: 0 });
   const intro = useRef<number | null>(null);
   const sway = useRef(0);
+  const still = useRef(1);
   const tint = useMemo(() => new THREE.Color(), []);
   const tmp = useMemo(() => ({ p: new THREE.Vector3(), n: new THREE.Vector3(), q: new THREE.Quaternion() }), []);
   const { camera } = useThree();
@@ -261,7 +261,7 @@ function Story({ progress, reducedMotion }: { progress: MutableRefObject<number>
       const f = frame(size.width, size.height);
       // entrance: the molar rises and turns into place the first time it is drawn
       if (intro.current === null) intro.current = t;
-      const inT = reducedMotion ? 1 : clamp01((t - intro.current) / 1.8);
+      const inT = reducedMotion ? 1 : clamp01((t - intro.current) / 1.1);
       const inE = 1 - Math.pow(1 - inT, 3);
 
       // dragging turns it; after letting go it keeps spinning and settles
@@ -271,15 +271,18 @@ function Story({ progress, reducedMotion }: { progress: MutableRefObject<number>
         hero.pitch += hero.vp;
         hero.vp *= 0.9;
         hero.pitch = THREE.MathUtils.damp(hero.pitch, 0, 1.6, dt);
-        sway.current += dt * live;
+        if (!hero.hold) sway.current += dt * live;
       }
+      // ease the idle motion out while a hotspot is in use, and back in after
+      still.current = THREE.MathUtils.damp(still.current, hero.hold ? 0 : 1, 6, dt);
+      const idle = live * still.current;
 
       mg.visible = leave < 0.999;
-      mg.scale.setScalar(Math.max(0.0001, f.molarSc * (1 - leave) * (0.55 + 0.45 * inE)));
-      mg.position.set(f.x, f.molarY + Math.sin(t * 0.7) * 0.03 * live + leave * 0.35 - (1 - inE) * 0.6, 0);
+      mg.scale.setScalar(Math.max(0.0001, f.molarSc * (1 - leave) * (0.78 + 0.22 * inE)));
+      mg.position.set(0, f.molarY + Math.sin(t * 0.7) * 0.03 * idle + leave * 0.35 - (1 - inE) * 0.35, 0);
       mg.rotation.set(
-        0.38 + hero.pitch + pointer.current.y * 0.06 * live,
-        -0.45 + Math.sin(sway.current * 0.28) * 0.42 * live + pointer.current.x * 0.18 * live + hero.yaw + leave * 3.2 - (1 - inE) * 2.4,
+        0.38 + hero.pitch + pointer.current.y * 0.06 * idle,
+        -0.45 + Math.sin(sway.current * 0.28) * 0.42 * live + pointer.current.x * 0.18 * idle + hero.yaw + leave * 3.2 - (1 - inE) * 1.6,
         -0.05,
       );
       mg.updateMatrixWorld();
@@ -539,6 +542,8 @@ export default function StoryScene({
   const [reducedMotion, setReducedMotion] = useState(false);
   const [ready, setReady] = useState(false);
   const [webgl, setWebgl] = useState(true);
+  // start sharp, drop to 1x if the device cannot keep up
+  const [dpr, setDpr] = useState(1.5);
 
   useEffect(() => setWebgl(hasWebGL()), []);
   useEffect(() => {
@@ -569,7 +574,7 @@ export default function StoryScene({
       {webgl && (
         <Canvas
           frameloop={visible ? "always" : "never"}
-          dpr={[1, 1.75]}
+          dpr={dpr}
           camera={{ position: [0, 0, 6], fov: 30 }}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
           onCreated={({ gl }) => {
@@ -580,10 +585,19 @@ export default function StoryScene({
           <ambientLight intensity={0.14} />
           <directionalLight position={[4, 3, 5]} intensity={0.5} color="#eef4f6" />
           <directionalLight position={[-1, 1.5, -5]} intensity={1.4} color="#ffffff" />
+          <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} />
           <Suspense fallback={null}>
             <Daylight reducedMotion={reducedMotion} />
             <Story progress={progress} reducedMotion={reducedMotion} />
-            <Environment files={asset("/hdri/studio_small_09_1k.hdr")} environmentIntensity={0.9} />
+            {/* a studio built in code: soft boxes for the enamel to reflect, nothing to download */}
+            <Environment resolution={256} environmentIntensity={0.9}>
+              <color attach="background" args={["#e9eef6"]} />
+              <Lightformer form="rect" intensity={2.4} position={[0, 4, 1]} rotation-x={Math.PI / 2} scale={[8, 4, 1]} />
+              <Lightformer form="rect" intensity={1.6} position={[-5, 1, 2]} rotation-y={Math.PI / 2} scale={[4, 6, 1]} />
+              <Lightformer form="rect" intensity={1.2} position={[5, 0.5, 1]} rotation-y={-Math.PI / 2} scale={[4, 5, 1]} color="#f2f6ff" />
+              <Lightformer form="ring" intensity={1.5} position={[0, 1, 5]} scale={2.5} />
+              <Lightformer form="rect" intensity={0.8} position={[0, -3, 0]} rotation-x={-Math.PI / 2} scale={[8, 8, 1]} color="#dfe6f0" />
+            </Environment>
             <Ready onReady={() => setReady(true)} />
           </Suspense>
         </Canvas>

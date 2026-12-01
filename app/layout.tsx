@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Hanken_Grotesk } from "next/font/google";
+import { preload } from "react-dom";
+import { asset } from "@/lib/asset";
 import "./globals.css";
 
 const bodoni = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "500", "800"], style: ["normal", "italic"], variable: "--font-bodoni", display: "swap" });
@@ -16,6 +18,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  preload(asset("/models/molar.bin"), { as: "fetch", crossOrigin: "anonymous" });
   return (
     <html lang="en" className={`${bodoni.variable} ${hanken.variable}`}>
       <body>{children}</body>

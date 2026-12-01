@@ -25,7 +25,7 @@ export default function Book() {
 
   return (
     <section id="book" aria-labelledby="book-title" className="px-[var(--margin)] pb-[var(--section-gap)]">
-      <div className="coupon mx-auto grid max-w-[1180px] grid-cols-[46fr_54fr] bg-accent text-paper max-lg:grid-cols-1">
+      <div className="coupon grid grid-cols-[46fr_54fr] bg-accent text-paper max-lg:grid-cols-1">
         <div className="flex flex-col justify-between gap-10 p-12 max-lg:p-7 max-lg:pb-10">
           <h2 id="book-title" data-lines className="text-[clamp(2rem,1.2rem+2.6vw,3.5rem)] leading-[1]">
             <span className="block">Book your</span>

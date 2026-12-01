@@ -5,17 +5,6 @@ import { hero, SPOTS, TINTS } from "@/lib/hero";
 
 /** The surface over the molar that turns it when dragged, plus the hint that says so. */
 export function DragSurface() {
-  // the faint name behind the molar drifts against the pointer
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const onMove = (e: PointerEvent) => {
-      const x = (e.clientX / window.innerWidth - 0.5) * -40;
-      const y = (e.clientY / window.innerHeight - 0.5) * -24;
-      document.documentElement.style.setProperty("--drift", `${x}px ${y}px`);
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
-  }, []);
   const last = useRef<{ x: number; y: number } | null>(null);
   const [used, setUsed] = useState(false);
 
@@ -63,29 +52,51 @@ export function DragSurface() {
       onPointerUp={up}
       onPointerCancel={up}
       onKeyDown={key}
-      className="pointer-events-auto absolute top-[var(--nav-h)] right-0 bottom-0 w-[54%] cursor-grab touch-pan-y outline-none active:cursor-grabbing max-lg:inset-x-0 max-lg:top-[24%] max-lg:bottom-[38%] max-lg:w-auto"
+      className="pointer-events-auto absolute top-[var(--nav-h)] right-[20%] bottom-[24svh] left-[20%] cursor-grab touch-pan-y outline-none active:cursor-grabbing max-lg:inset-x-0 max-lg:top-[30%] max-lg:bottom-[30%]"
     >
+      {/* a slowly turning badge that says what to do; it fades once the tooth has been turned */}
       <span
         aria-hidden="true"
-        className={`absolute bottom-[9%] left-1/2 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap bg-paper px-5 py-2.5 text-[length:var(--step-small)] font-semibold shadow-[0_14px_30px_-18px_rgba(17,23,38,0.55)] transition-opacity duration-500 max-lg:right-[var(--margin)] max-lg:bottom-2 max-lg:left-auto max-lg:translate-x-0 ${
-          used ? "opacity-0" : "hint-nudge opacity-100"
+        className={`absolute top-[60%] left-[-16.5vw] block size-[clamp(96px,9vw,132px)] -translate-y-1/2 transition-opacity duration-700 max-lg:top-auto max-lg:right-[var(--margin)] max-lg:left-auto max-lg:bottom-0 max-lg:size-[88px] max-lg:translate-y-0 ${
+          used ? "opacity-0" : "opacity-100"
         }`}
       >
-        <span className="text-accent">←</span> Drag to turn the tooth <span className="text-accent">→</span>
+        <svg viewBox="0 0 120 120" className="badge-spin absolute inset-0 size-full text-ink">
+          <defs>
+            <path id="badge-ring" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0" />
+          </defs>
+          <text fontSize="11" fontWeight="600" fill="currentColor" style={{ fontFamily: "var(--font-hanken)" }}>
+            <textPath href="#badge-ring" textLength="286" lengthAdjust="spacing">
+              DRAG · TO · TURN · 360° ·
+            </textPath>
+          </text>
+        </svg>
+        <span className="absolute inset-[30%] flex items-center justify-center rounded-full bg-accent text-[1.25rem] text-accent-ink">↻</span>
       </span>
     </div>
   );
 }
 
-/** Glowing points on the molar; each opens a short note about that part of the tooth. */
+/** Glowing points on the molar; hovering one (or tapping, or focusing it) shows a short note about that part of the tooth. */
 export function Hotspots() {
   const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
+    hero.hold = open !== null;
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
-    const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target as HTMLElement).closest("[data-spot]")) setOpen(null);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown);
+    };
   }, [open]);
 
   return (
@@ -96,6 +107,9 @@ export function Hotspots() {
           ref={(n) => {
             hero.spotEls[i] = n;
           }}
+          data-spot
+          onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(s.id)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && setOpen((v) => (v === s.id ? null : v))}
           className="absolute top-0 left-0 opacity-0 transition-opacity duration-300"
           style={{ zIndex: open === s.id ? 3 : 2 }}
         >
@@ -104,19 +118,24 @@ export function Hotspots() {
             aria-expanded={open === s.id}
             aria-controls={`spot-${s.id}`}
             aria-label={`About the ${s.title.toLowerCase()}`}
-            onClick={() => setOpen(open === s.id ? null : s.id)}
-            className="hotspot pointer-events-auto absolute flex size-9 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-accent text-accent-ink"
+            onClick={(e) => {
+              // a mouse already opened it on hover; taps and keys toggle it
+              if (e.detail === 0 || (e.nativeEvent as PointerEvent).pointerType !== "mouse") setOpen(open === s.id ? null : s.id);
+            }}
+            onFocus={() => setOpen(s.id)}
+            onBlur={() => setOpen((v) => (v === s.id ? null : v))}
+            className="hotspot pointer-events-auto absolute top-[-18px] left-[-18px] grid size-9 cursor-pointer place-items-center rounded-full bg-accent text-accent-ink"
           >
-            <span aria-hidden="true" className={`text-[1.125rem] leading-none transition-transform duration-300 ${open === s.id ? "rotate-45" : ""}`}>
-              +
-            </span>
+            <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M8 2.5v11M2.5 8h11" />
+            </svg>
           </button>
           <div
             id={`spot-${s.id}`}
             role="region"
             aria-label={s.title}
             hidden={open !== s.id}
-            className="spot-card absolute top-0 left-7 w-[min(240px,60vw)] -translate-y-1/4 bg-paper p-4 shadow-[0_18px_40px_-22px_rgba(17,23,38,0.6)]"
+            className="spot-card absolute top-[-18px] left-[22px] w-[min(240px,60vw)] bg-paper p-4 shadow-[0_18px_40px_-22px_rgba(17,23,38,0.6)]"
           >
             <p className="font-serif text-[length:var(--step-lead)] leading-none">{s.title}</p>
             <p className="mt-2 text-[length:var(--step-small)] leading-[1.5]">{s.text}</p>
@@ -131,7 +150,7 @@ export function Hotspots() {
 export function ShadePicker() {
   const [active, setActive] = useState("BL1");
   return (
-    <div className="mt-7 flex items-center gap-4 max-lg:mt-4">
+    <div className="flex items-center gap-4">
       <span id="shade-pick" className="text-[length:var(--step-small)] font-semibold">
         Try a shade
       </span>

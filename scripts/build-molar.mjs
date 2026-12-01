@@ -94,7 +94,7 @@ function sdf(x, y, z) {
 }
 
 // ---- surface nets
-const CELL = 0.0182;
+const CELL = 0.0235;
 const MIN = [-0.82, -1.28, -0.75], MAX = [0.82, 1.14, 0.75];
 const N = MIN.map((m, k) => Math.ceil((MAX[k] - m) / CELL) + 1);
 const field = new Float32Array(N[0] * N[1] * N[2]);

@@ -25,6 +25,8 @@ export default function PageMotion() {
     if (!reduce) {
       lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9 });
       lenis.on("scroll", ScrollTrigger.update);
+      // exposed for automated visual checks
+      (window as Window & { __lenis?: Lenis }).__lenis = lenis;
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
     }

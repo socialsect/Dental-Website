@@ -102,7 +102,7 @@ export default function Plan() {
         </div>
 
         <div className="col-span-12 lg:col-span-6 lg:col-start-7">
-          <div className="slip-cut mx-auto w-full max-w-[520px] bg-paper px-8 pt-9 pb-12 text-[length:var(--step-body)] leading-[1.45] tabular max-md:px-5">
+          <div className="slip-cut mx-auto w-full max-w-[520px] lg:mr-0 bg-paper px-8 pt-9 pb-12 text-[length:var(--step-body)] leading-[1.45] tabular max-md:px-5">
             <p ref={line()} className="flex justify-between font-medium">
               <span>Opaline, Madison Ave</span>
               <span>Treatment plan</span>

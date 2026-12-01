@@ -10,13 +10,15 @@ export default function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="py-[var(--section-gap)]">
       <div className="grid grid-cols-12 gap-x-6 px-[var(--margin)]">
-        <div className="col-span-12 lg:col-span-8 lg:col-start-3">
-          <h2 id="faq-title" data-lines className="text-[length:var(--step-head)]">
+        {/* heading on the left, held while the questions scroll beside it */}
+        <div className="col-span-12 lg:col-span-4">
+          <h2 id="faq-title" data-lines className="text-[length:var(--step-head)] lg:sticky lg:top-[calc(var(--nav-h)+5svh)]">
             <span className="block">Questions</span>
             <em className="block italic">people ask first.</em>
           </h2>
-
-          <div className="mt-12">
+        </div>
+        <div className="col-span-12 lg:col-span-7 lg:col-start-6">
+          <div className="max-lg:mt-12">
             {FAQ.map((f, i) => {
               const isOpen = open === i;
               return (

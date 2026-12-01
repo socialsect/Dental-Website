@@ -52,7 +52,7 @@ export default function Story() {
         panel.style.setProperty("--shift", `${reduce ? 0 : Math.sign(d) * (1 - o) * -48}px`);
         panel.style.setProperty("--spin", `${reduce ? 0 : d * 38}deg`);
       });
-      // the name behind the molar leaves with the hero
+      // the hero title leaves as the story begins
       if (backdrop.current) backdrop.current.style.opacity = String(clamp01(1 - s * 2.2));
       if (meterBar.current) meterBar.current.style.transform = `scaleX(${p})`;
       if (meter.current) meter.current.style.opacity = String(clamp01((s - 0.5) * 3));
@@ -78,52 +78,55 @@ export default function Story() {
       <span id="how" className="absolute top-[100svh]" aria-hidden="true" />
 
       <div ref={stage} className="stage sticky top-0 h-[100svh] overflow-hidden">
-        {/* the name, huge and faint, behind the molar; it drifts against the pointer for depth */}
-        <p
+        {/* the title, set huge behind the molar so the tooth stands in front of the words */}
+        <div
           ref={backdrop}
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-[-4vw] -translate-y-1/2 select-none font-serif text-[min(26vw,48svh)] leading-none tracking-[-0.04em] text-ink/[0.045] max-lg:top-[40%] max-lg:right-1/2 max-lg:translate-x-1/2 max-lg:text-[38vw]"
+          className="pointer-events-none absolute inset-x-0 top-[calc(var(--nav-h)+2svh)] bottom-[25svh] px-[var(--margin)] max-lg:bottom-auto"
         >
-          <span className="hero-backdrop inline-block">Opaline</span>
-        </p>
+          <h1 id="hero-title" className="flex h-full flex-col justify-between font-serif text-[min(9.4vw,18svh)] leading-[0.86] tracking-[-0.045em] max-lg:block max-lg:text-[12.4vw]">
+            {/* on wide screens the molar stands in the gap between the words */}
+            <span className="mask-line block lg:flex lg:justify-between">
+              <span>Your new</span> <span style={{ animationDelay: "0.07s" }}>smile,</span>
+            </span>
+            <span className="mask-line block text-right max-lg:text-left">
+              <em className="italic text-accent" style={{ animationDelay: "0.14s" }}>
+                seen first.
+              </em>
+            </span>
+          </h1>
+        </div>
         <SceneGuard
           fallback={
             <img
-              src={asset("/posters/tooth.png")}
+              src={asset("/posters/tooth.jpg")}
               alt="A single tooth with its roots"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover max-lg:object-[72%_50%]"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover"
             />
           }
         >
           <StoryScene
-            poster={asset("/posters/tooth.png")}
             progress={progress}
             label="A 3D tooth. As you scroll, a front tooth is shown being scanned, gently shaped, fitted with a porcelain veneer and bonded with a curing light."
             className="pointer-events-none absolute inset-0"
           />
         </SceneGuard>
 
-        <div ref={setPanel(0)} className={`${PANEL} pointer-events-none max-lg:justify-between lg:justify-center`}>
+        <div ref={setPanel(0)} className={`${PANEL} pointer-events-none justify-end`}>
           <DragSurface />
           <Hotspots />
-          <div className={`${MOVE} hero-in pointer-events-auto relative lg:max-w-[46%]`}>
-            <h1 id="hero-title" className={GIANT}>
-              Your new smile,
-              <br />
-              <em className="italic text-accent">seen first.</em>
-            </h1>
-          </div>
-          <div className={`${MOVE} hero-in pointer-events-auto relative lg:mt-8 lg:max-w-[40%]`} style={{ animationDelay: "0.15s" }}>
-            <p className="max-w-[40ch] text-[length:var(--step-body)] leading-[1.55]">
-              Porcelain veneers, whitening and smile makeovers on Madison Avenue, New York. Turn the tooth, try a shade, then scroll to see a veneer made.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
-              <a href="#book" className="btn max-md:w-full">
-                Book a consultation <span className="btn-arrow" aria-hidden="true">→</span>
-              </a>
-              <a href="#how" className="link text-[length:var(--step-body)] font-medium max-md:hidden">
-                See how it works
-              </a>
+          <div className="hero-in pointer-events-auto relative flex items-end justify-between gap-10 max-lg:flex-col max-lg:items-stretch max-lg:gap-4" style={{ animationDelay: "0.3s" }}>
+            <div>
+              <p className="max-w-[34ch] text-[length:var(--step-body)] leading-[1.5] max-lg:text-[length:var(--step-small)]">
+                Porcelain veneers, whitening and smile makeovers on Madison Avenue, New York.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3 max-lg:mt-3">
+                <a href="#book" className="btn max-md:w-full">
+                  Book a consultation <span className="btn-arrow" aria-hidden="true">→</span>
+                </a>
+                <a href="#how" className="link text-[length:var(--step-body)] font-medium max-md:hidden">
+                  See how it works
+                </a>
+              </div>
             </div>
             <ShadePicker />
           </div>

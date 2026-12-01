@@ -53,6 +53,8 @@ export const hero = {
   tint: "#ffffff",
   /** a brief shine when a new shade is picked, 1 fading to 0 */
   flash: 0,
+  /** true while a hotspot is hovered or open: the molar holds still so it can be read and clicked */
+  hold: false,
   /** the hotspot buttons, positioned each frame by the scene */
   spotEls: [] as (HTMLElement | null)[],
 };
