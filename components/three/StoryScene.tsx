@@ -295,8 +295,17 @@ function Story({ progress, reducedMotion }: { progress: MutableRefObject<number>
       const idle = live * still.current;
 
       mg.visible = leave < 0.999;
-      mg.scale.setScalar(Math.max(0.0001, f.molarSc * (1 - leave) * (0.78 + 0.22 * inE)));
-      mg.position.set(0, f.molarY + Math.sin(t * 0.7) * 0.03 * idle + leave * 0.35 - (1 - inE) * 0.35, 0);
+      // phones: fit the molar into the measured gap between the title lines
+      let molarSc = f.molarSc;
+      let molarY = f.molarY;
+      if (!f.wide && hero.band && hero.band.bottom > hero.band.top) {
+        const perPx = VIEW_H / size.height;
+        const gap = (hero.band.bottom - hero.band.top) * perPx;
+        molarSc = Math.max(0.2, Math.min(gap * 0.52, ((VIEW_H * size.width) / size.height) * 0.5));
+        molarY = (size.height / 2 - (hero.band.top + hero.band.bottom) / 2) * perPx;
+      }
+      mg.scale.setScalar(Math.max(0.0001, molarSc * (1 - leave) * (0.78 + 0.22 * inE)));
+      mg.position.set(0, molarY + Math.sin(t * 0.7) * 0.03 * idle + leave * 0.35 - (1 - inE) * 0.35, 0);
       mg.rotation.set(
         0.38 + hero.pitch + pointer.current.y * 0.06 * idle,
         -0.45 + Math.sin(sway.current * 0.28) * 0.42 * live + pointer.current.x * 0.18 * idle + hero.yaw + leave * 3.2 - (1 - inE) * 1.6,
@@ -318,7 +327,7 @@ function Story({ progress, reducedMotion }: { progress: MutableRefObject<number>
       if (sp) {
         sp.visible = leave < 0.6 && live === 1;
         sp.position.copy(mg.position);
-        sp.scale.setScalar(f.molarSc * (1 - leave) * (1 + hero.flash * 0.25));
+        sp.scale.setScalar(molarSc * (1 - leave) * (1 + hero.flash * 0.25));
       }
 
       // hotspots follow their point on the molar and hide when it faces away

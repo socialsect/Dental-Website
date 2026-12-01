@@ -154,7 +154,7 @@ export function Hotspots() {
           data-spot
           role="region"
           aria-label={s.title}
-          className="spot-card pointer-events-auto absolute bottom-[26%] left-1/2 z-10 w-[min(250px,72vw)] -translate-x-1/2 bg-paper px-4 py-3 shadow-[0_18px_40px_-22px_rgba(17,23,38,0.6)] lg:hidden"
+          className="spot-card pointer-events-auto absolute top-[calc(var(--band-top,30%)+8px)] left-1/2 z-10 w-[min(250px,72vw)] -translate-x-1/2 bg-paper px-4 py-3 shadow-[0_18px_40px_-22px_rgba(17,23,38,0.6)] lg:hidden"
         >
           <p className="font-serif text-[1.125rem] leading-none">{s.title}</p>
           <p className="mt-1.5 text-[0.8125rem] leading-[1.45] text-muted">{s.text}</p>

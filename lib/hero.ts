@@ -49,6 +49,8 @@ export const hero = {
   vy: 0,
   vp: 0,
   dragging: false,
+  /** on phones: the free space between the title lines, in px from the top of the stage */
+  band: null as { top: number; bottom: number } | null,
   /** set once the visitor has turned the molar themselves */
   touched: false,
   /** the one demonstration turn after the entrance has played */
