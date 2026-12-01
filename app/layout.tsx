@@ -1,11 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Hanken_Grotesk } from "next/font/google";
 import { preload } from "react-dom";
 import { asset } from "@/lib/asset";
 import "./globals.css";
 
-const bodoni = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "500", "800"], style: ["normal", "italic"], variable: "--font-bodoni", display: "swap" });
-const hanken = Hanken_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-hanken", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Opaline · Porcelain Veneers & Cosmetic Dentistry, New York",
@@ -20,7 +17,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   preload(asset("/models/molar.bin"), { as: "fetch", crossOrigin: "anonymous" });
   return (
-    <html lang="en" className={`${bodoni.variable} ${hanken.variable}`}>
+    <html lang="en">
+      <head>
+        {/* Zodiak for display, Satoshi for text, served by Fontshare (free for commercial use) */}
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=zodiak@400,401,700,800&f[]=satoshi@400,500,700&display=swap" />
+      </head>
       <body>{children}</body>
     </html>
   );

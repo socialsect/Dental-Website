@@ -50,7 +50,7 @@ export default function Footer() {
         </p>
         <div data-rise className="mt-8 overflow-hidden">
         <svg viewBox="0 0 1000 300" className="block w-full" aria-hidden="true">
-          <text x="0" y="225" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="currentColor" style={{ fontFamily: "var(--font-bodoni)", fontSize: 290 }}>
+          <text x="0" y="225" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="currentColor" style={{ fontFamily: "Zodiak, Georgia, serif", fontSize: 290 }}>
             Opaline
           </text>
         </svg>

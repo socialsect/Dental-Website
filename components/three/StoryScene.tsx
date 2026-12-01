@@ -228,11 +228,23 @@ function Story({ progress, reducedMotion }: { progress: MutableRefObject<number>
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1;
     };
+    // on phones, tilting the device tilts the molar
+    const clampTilt = (v: number) => Math.max(-1.6, Math.min(1.6, v));
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return;
+      pointer.current.x = clampTilt(e.gamma / 22);
+      pointer.current.y = clampTilt((e.beta - 45) / 30);
+    };
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
+    window.addEventListener("deviceorientation", onTilt);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("deviceorientation", onTilt);
+    };
   }, []);
 
   const poseList = useMemo(() => poses(size.width, size.height), [size.width, size.height]);
@@ -265,6 +277,11 @@ function Story({ progress, reducedMotion }: { progress: MutableRefObject<number>
       const inE = 1 - Math.pow(1 - inT, 3);
 
       // dragging turns it; after letting go it keeps spinning and settles
+      // once it has arrived, the molar turns once on its own to show it can be turned
+      if (inT >= 1 && !hero.demoed && !hero.touched && live) {
+        hero.demoed = true;
+        hero.vy = 0.11;
+      }
       if (!hero.dragging) {
         hero.yaw += hero.vy;
         hero.vy *= 0.94;

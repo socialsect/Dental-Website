@@ -8,7 +8,13 @@ export function DragSurface() {
   const last = useRef<{ x: number; y: number } | null>(null);
   const [used, setUsed] = useState(false);
 
+  const [touch, setTouch] = useState(false);
+  useEffect(() => setTouch(window.matchMedia("(hover: none)").matches), []);
+
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
+    hero.touched = true;
+    const motion = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+    if (e.pointerType === "touch" && typeof motion.requestPermission === "function") motion.requestPermission().catch(() => {});
     e.currentTarget.setPointerCapture(e.pointerId);
     last.current = { x: e.clientX, y: e.clientY };
     hero.dragging = true;
@@ -65,9 +71,9 @@ export function DragSurface() {
           <defs>
             <path id="badge-ring" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0" />
           </defs>
-          <text fontSize="11" fontWeight="600" fill="currentColor" style={{ fontFamily: "var(--font-hanken)" }}>
+          <text fontSize="11" fontWeight="600" fill="currentColor" style={{ fontFamily: "Satoshi, sans-serif" }}>
             <textPath href="#badge-ring" textLength="286" lengthAdjust="spacing">
-              DRAG · TO · TURN · 360° ·
+              {touch ? "SWIPE · TO · TURN · TAP · + ·" : "DRAG · TO · TURN · 360° ·"}
             </textPath>
           </text>
         </svg>
@@ -84,6 +90,19 @@ export function Hotspots() {
   useEffect(() => {
     hero.hold = open !== null;
   }, [open]);
+
+  useEffect(() => {
+    if (!window.matchMedia("(hover: none)").matches) return;
+    let shut: ReturnType<typeof setTimeout> | undefined;
+    const show = setTimeout(() => {
+      setOpen((v) => v ?? "crown");
+      shut = setTimeout(() => setOpen((v) => (v === "crown" ? null : v)), 3800);
+    }, 3200);
+    return () => {
+      clearTimeout(show);
+      if (shut) clearTimeout(shut);
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;

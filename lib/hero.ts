@@ -49,6 +49,10 @@ export const hero = {
   vy: 0,
   vp: 0,
   dragging: false,
+  /** set once the visitor has turned the molar themselves */
+  touched: false,
+  /** the one demonstration turn after the entrance has played */
+  demoed: false,
   /** colour the molar is easing towards */
   tint: "#ffffff",
   /** a brief shine when a new shade is picked, 1 fading to 0 */

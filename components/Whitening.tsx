@@ -86,7 +86,7 @@ export default function Whitening() {
     <section ref={ref} id="whitening" aria-labelledby="whitening-title" className="relative bg-sky lg:h-[300svh]">
       <div className="py-[var(--section-gap)] lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:items-center lg:pt-[calc(var(--nav-h)+3svh)] lg:pb-[4svh]">
         <div className="grid w-full grid-cols-12 items-center gap-x-6 gap-y-10 px-[var(--margin)]">
-          <div className="col-span-12 lg:col-span-5">
+          <div className="col-span-12 lg:col-span-6">
             <h2 id="whitening-title" data-lines className="text-[length:var(--step-head)]">
               <span className="block">Whitening,</span>
               <em className="block italic">shade by shade.</em>
