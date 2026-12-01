@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { STEPS } from "@/lib/content";
 import { asset } from "@/lib/asset";
 import SceneGuard from "./three/SceneGuard";
+import { DragSurface, Hotspots, ShadePicker } from "./HeroControls";
 
 const StoryScene = dynamic(() => import("./three/StoryScene"), {
   ssr: false,
@@ -19,8 +20,9 @@ const MOVE = "translate-y-[var(--shift,0px)]";
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /**
- * One pinned screen. The words change in place around the tooth while it
- * performs each step, so nothing is ever cut off mid-scroll.
+ * The hero and the story share one pinned screen. First the molar, which the
+ * visitor can turn, recolour and explore; then the words change in place
+ * around the front tooth while it performs each step.
  */
 export default function Story() {
   const wrap = useRef<HTMLElement>(null);
@@ -28,6 +30,7 @@ export default function Story() {
   const panels = useRef<(HTMLElement | null)[]>([]);
   const stage = useRef<HTMLDivElement>(null);
   const meter = useRef<HTMLDivElement>(null);
+  const backdrop = useRef<HTMLParagraphElement>(null);
   const meterBar = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -49,6 +52,8 @@ export default function Story() {
         panel.style.setProperty("--shift", `${reduce ? 0 : Math.sign(d) * (1 - o) * -48}px`);
         panel.style.setProperty("--spin", `${reduce ? 0 : d * 38}deg`);
       });
+      // the name behind the molar leaves with the hero
+      if (backdrop.current) backdrop.current.style.opacity = String(clamp01(1 - s * 2.2));
       if (meterBar.current) meterBar.current.style.transform = `scaleX(${p})`;
       if (meter.current) meter.current.style.opacity = String(clamp01((s - 0.5) * 3));
     };
@@ -68,11 +73,19 @@ export default function Story() {
   };
 
   return (
-    <section ref={wrap} id="tooth" className="relative" style={{ height: `${(STEPS.length + 1) * 100}svh` }} aria-labelledby="tooth-title">
+    <section ref={wrap} id="top" className="relative" style={{ height: `${(STEPS.length + 1) * 100}svh` }} aria-labelledby="hero-title">
       {/* anchor for the navigation: lands on the first step */}
       <span id="how" className="absolute top-[100svh]" aria-hidden="true" />
 
       <div ref={stage} className="stage sticky top-0 h-[100svh] overflow-hidden">
+        {/* the name, huge and faint, behind the molar; it drifts against the pointer for depth */}
+        <p
+          ref={backdrop}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-[-4vw] -translate-y-1/2 select-none font-serif text-[min(26vw,48svh)] leading-none tracking-[-0.04em] text-ink/[0.045] max-lg:top-[40%] max-lg:right-1/2 max-lg:translate-x-1/2 max-lg:text-[38vw]"
+        >
+          <span className="hero-backdrop inline-block">Opaline</span>
+        </p>
         <SceneGuard
           fallback={
             <img
@@ -90,17 +103,19 @@ export default function Story() {
           />
         </SceneGuard>
 
-        <div ref={setPanel(0)} className={`${PANEL} max-lg:justify-between lg:justify-center`}>
-          <div className={`${MOVE} lg:max-w-[48%]`}>
-            <h2 id="tooth-title" className={GIANT}>
+        <div ref={setPanel(0)} className={`${PANEL} pointer-events-none max-lg:justify-between lg:justify-center`}>
+          <DragSurface />
+          <Hotspots />
+          <div className={`${MOVE} hero-in pointer-events-auto relative lg:max-w-[46%]`}>
+            <h1 id="hero-title" className={GIANT}>
               Your new smile,
               <br />
               <em className="italic text-accent">seen first.</em>
-            </h2>
+            </h1>
           </div>
-          <div className={`${MOVE} lg:mt-8 lg:max-w-[40%]`}>
+          <div className={`${MOVE} hero-in pointer-events-auto relative lg:mt-8 lg:max-w-[40%]`} style={{ animationDelay: "0.15s" }}>
             <p className="max-w-[40ch] text-[length:var(--step-body)] leading-[1.55]">
-              Porcelain veneers, whitening and smile makeovers on Madison Avenue, New York. Scroll to watch what really happens to a tooth.
+              Porcelain veneers, whitening and smile makeovers on Madison Avenue, New York. Turn the tooth, try a shade, then scroll to see a veneer made.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
               <a href="#book" className="btn max-md:w-full">
@@ -110,6 +125,7 @@ export default function Story() {
                 See how it works
               </a>
             </div>
+            <ShadePicker />
           </div>
         </div>
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 const LINKS = [
-  { href: "#how", label: "How it works", ids: ["tooth", "plan"] },
+  { href: "#how", label: "How it works", ids: ["plan"] },
   { href: "#whitening", label: "Whitening", ids: ["whitening"] },
   { href: "#treatments", label: "Treatments", ids: ["treatments"] },
   { href: "#reviews", label: "Reviews", ids: ["reviews", "faq"] },

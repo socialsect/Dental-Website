@@ -187,7 +187,7 @@ export default function SmileWall() {
     );
 
   return (
-    <section ref={wrap} id="top" className="relative h-[340svh] motion-reduce:h-auto" aria-labelledby="wall-title">
+    <section ref={wrap} id="wall" className="relative h-[340svh] motion-reduce:h-auto" aria-labelledby="wall-title">
       <div className="sticky top-0 h-[100svh] overflow-hidden motion-reduce:relative motion-reduce:h-auto">
         <div ref={screen} className="relative flex h-[100svh] flex-col pt-[var(--nav-h)]">
           <div className="relative min-h-0 flex-1" aria-hidden="true">
@@ -199,10 +199,10 @@ export default function SmileWall() {
               {band("side")}
             </div>
             <div ref={head} className="relative px-[var(--margin)] text-center">
-              <h1 id="wall-title" className={`${GIANT} wall-rise text-[min(9.4vw,15svh)] max-md:text-[min(13.6vw,8.6svh)]`}>
+              <h2 id="wall-title" className={`${GIANT} wall-rise text-[min(9.4vw,15svh)] max-md:text-[min(13.6vw,8.6svh)]`}>
                 <span className="block">Smile freely.</span>
                 <span className="block text-accent">Live brighter.</span>
-              </h1>
+              </h2>
             </div>
           </div>
 
@@ -253,8 +253,8 @@ export default function SmileWall() {
               <span className="block">Designed around</span>
               <span className="block text-[#bcd2ff]">your face.</span>
             </h2>
-            <a href="#tooth" className="btn btn-light mt-7">
-              Watch it happen <span className="btn-arrow" aria-hidden="true">→</span>
+            <a href="#book" className="btn btn-light mt-7">
+              Book a consultation <span className="btn-arrow" aria-hidden="true">→</span>
             </a>
           </div>
         </div>

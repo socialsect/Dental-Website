@@ -6,7 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 // these scenes fill the whole screen, so they are reached without the header offset
-const FULL_SCREEN = new Set(["top", "tooth", "how"]);
+const FULL_SCREEN = new Set(["top", "wall", "how"]);
 
 /**
  * Smooth scrolling (Lenis, driven by the GSAP ticker so every scroll scene

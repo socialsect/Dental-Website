@@ -18,8 +18,8 @@ export default function Home() {
       <PageMotion />
       <Nav />
       <main>
-        <SmileWall />
         <Story />
+        <SmileWall />
         <Reveal />
         <Numbers />
         <Plan />

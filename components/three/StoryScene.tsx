@@ -1,19 +1,20 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Html } from "@react-three/drei";
+import { Environment, Html, Sparkles } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { ARCH, archLayout, createGumGeometry, createGumMaterial, createRootGeometry, createSurfaceMaps, createToothGeometry } from "./toothGeometry";
 import { asset } from "@/lib/asset";
 import Molar from "./Molar";
+import { hero, SPOTS } from "@/lib/hero";
 
 /**
  * One continuous scene for the hero and the scroll story. `progress` runs
- * 0..1 over the whole story section; s = progress * 7 lands on a whole
- * number at the centre of each screen of text:
- *   0 hero smile · 1 the tooth today · 2 3D scan · 3 gentle shaping
- *   4 the porcelain shell · 5 bonding and curing light · 6 new smile · 7 call to action
+ * 0..1 over the whole section; s = progress * 6 lands on a whole number at
+ * the centre of each screen of text:
+ *   0 hero molar (drag to turn, shade swatches, hotspots) · 1 the tooth today · 2 3D scan
+ *   3 gentle shaping · 4 the porcelain shell · 5 bonding and curing light · 6 new smile
  */
 
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
@@ -124,7 +125,13 @@ function Story({ progress, reducedMotion }: { progress: MutableRefObject<number>
   const cure = useRef<THREE.PointLight>(null);
   const label = useRef<HTMLDivElement>(null);
   const molar = useRef<THREE.Group>(null);
+  const sparkle = useRef<THREE.Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
+  const intro = useRef<number | null>(null);
+  const sway = useRef(0);
+  const tint = useMemo(() => new THREE.Color(), []);
+  const tmp = useMemo(() => ({ p: new THREE.Vector3(), n: new THREE.Vector3(), q: new THREE.Quaternion() }), []);
+  const { camera } = useThree();
   const smoothS = useRef(0);
 
   const form = { squareness: 0.45, length: 0.1 };
@@ -252,14 +259,60 @@ function Story({ progress, reducedMotion }: { progress: MutableRefObject<number>
     const mg = molar.current;
     if (mg) {
       const f = frame(size.width, size.height);
+      // entrance: the molar rises and turns into place the first time it is drawn
+      if (intro.current === null) intro.current = t;
+      const inT = reducedMotion ? 1 : clamp01((t - intro.current) / 1.8);
+      const inE = 1 - Math.pow(1 - inT, 3);
+
+      // dragging turns it; after letting go it keeps spinning and settles
+      if (!hero.dragging) {
+        hero.yaw += hero.vy;
+        hero.vy *= 0.94;
+        hero.pitch += hero.vp;
+        hero.vp *= 0.9;
+        hero.pitch = THREE.MathUtils.damp(hero.pitch, 0, 1.6, dt);
+        sway.current += dt * live;
+      }
+
       mg.visible = leave < 0.999;
-      mg.scale.setScalar(Math.max(0.0001, f.molarSc * (1 - leave)));
-      mg.position.set(f.x, f.molarY + Math.sin(t * 0.7) * 0.03 * live + leave * 0.35, 0);
+      mg.scale.setScalar(Math.max(0.0001, f.molarSc * (1 - leave) * (0.55 + 0.45 * inE)));
+      mg.position.set(f.x, f.molarY + Math.sin(t * 0.7) * 0.03 * live + leave * 0.35 - (1 - inE) * 0.6, 0);
       mg.rotation.set(
-        0.38 + pointer.current.y * 0.08 * live,
-        -0.45 + (Math.sin(t * 0.28) * 0.42 + pointer.current.x * 0.25) * live + leave * 3.2,
+        0.38 + hero.pitch + pointer.current.y * 0.06 * live,
+        -0.45 + Math.sin(sway.current * 0.28) * 0.42 * live + pointer.current.x * 0.18 * live + hero.yaw + leave * 3.2 - (1 - inE) * 2.4,
         -0.05,
       );
+      mg.updateMatrixWorld();
+
+      // the chosen shade, eased so the colour flows
+      const mesh = mg.children[0] as THREE.Mesh | undefined;
+      const mat = mesh?.material as THREE.MeshPhysicalMaterial | undefined;
+      if (mat) {
+        mat.color.lerp(tint.set(hero.tint), 1 - Math.pow(0.004, dt));
+        // a new shade arrives with a soft shine across the enamel
+        mat.emissive.setRGB(1, 0.98, 0.94).multiplyScalar(hero.flash * 0.38);
+      }
+      hero.flash = Math.max(0, hero.flash - dt * 1.4);
+      // light motes drift round the molar while it holds the stage
+      const sp = sparkle.current;
+      if (sp) {
+        sp.visible = leave < 0.6 && live === 1;
+        sp.position.copy(mg.position);
+        sp.scale.setScalar(f.molarSc * (1 - leave) * (1 + hero.flash * 0.25));
+      }
+
+      // hotspots follow their point on the molar and hide when it faces away
+      mg.getWorldQuaternion(tmp.q);
+      SPOTS.forEach((spot, i) => {
+        const el = hero.spotEls[i];
+        if (!el) return;
+        tmp.p.set(...spot.local).applyMatrix4(mg.matrixWorld).project(camera);
+        tmp.n.set(...spot.normal).normalize().applyQuaternion(tmp.q);
+        const show = tmp.n.z > 0.25 && leave < 0.03 && inE > 0.97;
+        el.style.transform = `translate(${((tmp.p.x + 1) / 2) * size.width}px, ${((1 - tmp.p.y) / 2) * size.height}px)`;
+        el.style.opacity = show ? "1" : "0";
+        el.style.pointerEvents = show ? "auto" : "none";
+      });
     }
     g.rotation.y = THREE.MathUtils.damp(g.rotation.y, p.yaw + (Math.sin(t * 0.3) * 0.05 + pointer.current.x * 0.08) * live, 5, dt);
     g.rotation.x = THREE.MathUtils.damp(g.rotation.x, p.pitch + pointer.current.y * 0.04 * live, 5, dt);
@@ -375,6 +428,9 @@ function Story({ progress, reducedMotion }: { progress: MutableRefObject<number>
   return (
     <>
     <Molar ref={molar} />
+    <group ref={sparkle}>
+      <Sparkles count={50} scale={[3.4, 3.2, 2.4]} size={5.5} speed={0.28} opacity={0.9} color="#b9cdf3" noise={0.6} />
+    </group>
     <group ref={group}>
       <mesh ref={gum} geometry={geo.gumG} material={mats.gumM} />
       {ARCH.map((a, i) =>
