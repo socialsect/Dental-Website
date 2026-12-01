@@ -19,12 +19,12 @@ export default function Home() {
       <Nav />
       <main>
         <Story />
-        <SmileWall />
         <Reveal />
         <Numbers />
         <Plan />
         <Whitening />
         <Treatments />
+        <SmileWall />
         <Reviews />
         <Faq />
         <Book />
