@@ -218,9 +218,9 @@ export default function Nav() {
           >
             <span className="max-sm:sr-only">{open ? "Close" : "Menu"}</span>
             {/* two lines that cross into an X */}
-            <span aria-hidden="true" className="relative block h-3 w-7">
-              <span className={`absolute left-0 block h-0.5 w-full bg-current transition-transform duration-500 ${open ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0"}`} />
-              <span className={`absolute left-0 block h-0.5 bg-current transition-all duration-500 ${open ? "top-1/2 w-full -translate-y-1/2 -rotate-45" : "bottom-0 w-2/3 group-hover:w-full"}`} />
+            <span aria-hidden="true" className="relative block h-[10px] w-6">
+              <span className={`absolute left-0 block h-[1.5px] w-full rounded-full bg-current transition-transform duration-500 ${open ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0"}`} />
+              <span className={`absolute left-0 block h-[1.5px] w-full rounded-full bg-current transition-transform duration-500 ${open ? "top-1/2 -translate-y-1/2 -rotate-45" : "bottom-0"}`} />
             </span>
           </button>
         </div>

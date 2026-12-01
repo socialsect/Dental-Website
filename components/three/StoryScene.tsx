@@ -36,8 +36,8 @@ function frame(w: number, h: number) {
     x: wide ? 0.15 * viewW : 0,
     toothSc: wide ? Math.min(0.94, viewW * 0.19) : Math.min(0.6, viewW * 0.42),
     toothY: wide ? -0.36 : 0.14,
-    molarSc: wide ? Math.min(1.02, viewW * 0.195) : Math.min(0.6, viewW * 0.42),
-    molarY: wide ? -0.06 : -0.1,
+    molarSc: wide ? Math.min(1.02, viewW * 0.195) : Math.min(0.6, viewW * 0.41),
+    molarY: wide ? -0.06 : 0.04,
   };
 }
 

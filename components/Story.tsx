@@ -81,14 +81,17 @@ export default function Story() {
         {/* the title, set huge behind the molar so the tooth stands in front of the words */}
         <div
           ref={backdrop}
-          className="pointer-events-none absolute inset-x-0 top-[calc(var(--nav-h)+2svh)] bottom-[25svh] px-[var(--margin)] max-lg:bottom-auto"
+          className="pointer-events-none absolute inset-x-0 top-[calc(var(--nav-h)+2svh)] bottom-[25svh] px-[var(--margin)] max-lg:top-[calc(var(--nav-h)+1svh)] max-lg:bottom-[24svh]"
         >
-          <h1 id="hero-title" className="flex h-full flex-col justify-between font-serif text-[min(9.4vw,18svh)] leading-[0.86] tracking-[-0.045em] max-lg:block max-lg:text-[12.4vw]">
-            {/* on wide screens the molar stands in the gap between the words */}
-            <span className="mask-line block lg:flex lg:justify-between">
-              <span>Your new</span> <span style={{ animationDelay: "0.07s" }}>smile,</span>
+          <h1 id="hero-title" className="flex h-full flex-col justify-between font-serif text-[min(9.4vw,18svh)] leading-[0.86] tracking-[-0.045em] max-lg:text-[min(17.5vw,10svh)] max-lg:leading-[0.92] max-lg:tracking-[-0.03em]">
+            {/* the molar stands in the gap between the words: beside them on wide screens, below "smile," on phones */}
+            <span className="mask-line flex flex-col lg:flex-row lg:justify-between">
+              <span className="self-start">Your new</span>{" "}
+              <span className="self-end" style={{ animationDelay: "0.07s" }}>
+                smile,
+              </span>
             </span>
-            <span className="mask-line block text-right max-lg:text-left">
+            <span className="mask-line block text-right">
               <em className="italic text-accent" style={{ animationDelay: "0.14s" }}>
                 seen first.
               </em>
@@ -114,12 +117,12 @@ export default function Story() {
         <div ref={setPanel(0)} className={`${PANEL} pointer-events-none justify-end`}>
           <DragSurface />
           <Hotspots />
-          <div className="hero-in pointer-events-auto relative flex items-end justify-between gap-10 max-lg:flex-col max-lg:items-stretch max-lg:gap-4" style={{ animationDelay: "0.3s" }}>
+          <div className="hero-in pointer-events-auto relative flex items-end justify-between gap-10 max-lg:flex-col-reverse max-lg:items-stretch max-lg:gap-4" style={{ animationDelay: "0.3s" }}>
             <div>
-              <p className="max-w-[34ch] text-[length:var(--step-body)] leading-[1.5] max-lg:text-[length:var(--step-small)]">
+              <p className="max-w-[34ch] text-[length:var(--step-body)] leading-[1.5] max-lg:hidden">
                 Porcelain veneers, whitening and smile makeovers on Madison Avenue, New York.
               </p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3 max-lg:mt-3">
+              <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-3 max-lg:mt-0">
                 <a href="#book" className="btn max-md:w-full">
                   Book a consultation <span className="btn-arrow" aria-hidden="true">→</span>
                 </a>
@@ -129,6 +132,12 @@ export default function Story() {
               </div>
             </div>
             <ShadePicker />
+            {/* phones: what the tooth can do, said once in plain words */}
+            <p className="flex items-center justify-center gap-2 text-[0.8125rem] font-medium text-muted lg:hidden" aria-hidden="true">
+              <span className="text-accent">↻</span> Swipe the tooth to turn it · tap
+              <span className="grid size-4 place-items-center rounded-full bg-accent text-[0.7rem] leading-none text-accent-ink">+</span>
+              to explore
+            </p>
           </div>
         </div>
 

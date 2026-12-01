@@ -58,12 +58,12 @@ export function DragSurface() {
       onPointerUp={up}
       onPointerCancel={up}
       onKeyDown={key}
-      className="pointer-events-auto absolute top-[var(--nav-h)] right-[20%] bottom-[24svh] left-[20%] cursor-grab touch-pan-y outline-none active:cursor-grabbing max-lg:inset-x-0 max-lg:top-[30%] max-lg:bottom-[30%]"
+      className="pointer-events-auto absolute top-[var(--nav-h)] right-[20%] bottom-[24svh] left-[20%] cursor-grab touch-pan-y outline-none active:cursor-grabbing max-lg:inset-x-0 max-lg:top-[20%] max-lg:bottom-[24%]"
     >
       {/* a slowly turning badge that says what to do; it fades once the tooth has been turned */}
       <span
         aria-hidden="true"
-        className={`absolute top-[60%] left-[-16.5vw] block size-[clamp(96px,9vw,132px)] -translate-y-1/2 transition-opacity duration-700 max-lg:top-auto max-lg:right-[var(--margin)] max-lg:left-auto max-lg:bottom-0 max-lg:size-[88px] max-lg:translate-y-0 ${
+        className={`absolute top-[60%] left-[-16.5vw] block size-[clamp(96px,9vw,132px)] -translate-y-1/2 transition-opacity duration-700 max-lg:hidden ${
           used ? "opacity-0" : "opacity-100"
         }`}
       >
@@ -90,19 +90,6 @@ export function Hotspots() {
   useEffect(() => {
     hero.hold = open !== null;
   }, [open]);
-
-  useEffect(() => {
-    if (!window.matchMedia("(hover: none)").matches) return;
-    let shut: ReturnType<typeof setTimeout> | undefined;
-    const show = setTimeout(() => {
-      setOpen((v) => v ?? "crown");
-      shut = setTimeout(() => setOpen((v) => (v === "crown" ? null : v)), 3800);
-    }, 3200);
-    return () => {
-      clearTimeout(show);
-      if (shut) clearTimeout(shut);
-    };
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -167,10 +154,10 @@ export function Hotspots() {
           data-spot
           role="region"
           aria-label={s.title}
-          className="spot-card pointer-events-auto absolute inset-x-[var(--margin)] bottom-[31%] z-10 bg-paper p-4 shadow-[0_18px_40px_-22px_rgba(17,23,38,0.6)] lg:hidden"
+          className="spot-card pointer-events-auto absolute bottom-[26%] left-1/2 z-10 w-[min(250px,72vw)] -translate-x-1/2 bg-paper px-4 py-3 shadow-[0_18px_40px_-22px_rgba(17,23,38,0.6)] lg:hidden"
         >
-          <p className="font-serif text-[length:var(--step-lead)] leading-none">{s.title}</p>
-          <p className="mt-2 text-[length:var(--step-small)] leading-[1.5]">{s.text}</p>
+          <p className="font-serif text-[1.125rem] leading-none">{s.title}</p>
+          <p className="mt-1.5 text-[0.8125rem] leading-[1.45] text-muted">{s.text}</p>
         </div>
       ))}
     </div>
@@ -181,7 +168,7 @@ export function Hotspots() {
 export function ShadePicker() {
   const [active, setActive] = useState("BL1");
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-4 max-lg:justify-between">
       <span id="shade-pick" className="text-[length:var(--step-small)] font-semibold">
         Try a shade
       </span>
@@ -198,11 +185,11 @@ export function ShadePicker() {
               hero.tint = t.tint;
               hero.flash = 1;
             }}
-            className={`group flex cursor-pointer flex-col items-center gap-1 px-1 py-1 text-[length:var(--step-small)] tabular ${active === t.id ? "font-semibold text-accent" : "text-muted"}`}
+            className={`group flex cursor-pointer flex-col items-center gap-1 px-1 py-1 text-[length:var(--step-small)] ${active === t.id ? "font-semibold text-accent" : "text-muted"}`}
           >
             <span
               aria-hidden="true"
-              className={`block size-8 rounded-full ring-offset-2 ring-offset-bg transition-[box-shadow,transform] duration-300 group-hover:scale-110 ${
+              className={`block size-8 rounded-full max-lg:size-7 ring-offset-2 ring-offset-bg transition-[box-shadow,transform] duration-300 group-hover:scale-110 ${
                 active === t.id ? "ring-2 ring-accent" : "ring-1 ring-ink/20"
               }`}
               style={{ background: t.swatch }}

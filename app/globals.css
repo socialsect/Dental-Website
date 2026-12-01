@@ -117,7 +117,7 @@ img {
   max-width: 100%;
 }
 .tabular {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 }
 
